@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHTSA Kia Theft Analysis · Prajakta Mane</title>
+  <meta name="description" content="A difference-in-differences and event study analysis of the 2022 to 2024 Kia and Hyundai theft crisis using 27,000+ NHTSA consumer complaints." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+  <!-- ==================== NAV ==================== -->
+  <nav class="nav" id="nav">
+    <div class="container nav__inner">
+      <ul class="nav__links">
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#case-studies">Case Studies</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+        <li><a href="../assets/resume.pdf" class="nav__cta" target="_blank" rel="noopener">Résumé</a></li>
+      </ul>
+      <button class="nav__toggle" id="navToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="navMobile">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#case-studies">Case Studies</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+  </nav>
+
+  <!-- ==================== CASE HERO ==================== -->
+  <header class="case-hero">
+    <div class="container">
+      <a href="../index.html#case-studies" class="case-hero__back">Back to case studies</a>
+      <div class="eyebrow case-hero__eyebrow">Case Study 01 · Independent Research</div>
+      <h1 class="case-hero__title">Detecting a viral security crisis in <em>consumer complaint data</em>.</h1>
+      <p class="case-hero__lede">A quasi-experimental analysis of the 2022 to 2024 Kia and Hyundai theft crisis using 27,000+ NHTSA consumer complaints. Measures the causal effect of the TikTok vulnerability disclosure and the delayed impact of the OEM software fix.</p>
+
+      <div class="case-hero__meta">
+        <div class="case-hero__meta-item">
+          <span class="case-hero__meta-label">Role</span>
+          <span class="case-hero__meta-value">Independent portfolio project</span>
+        </div>
+        <div class="case-hero__meta-item">
+          <span class="case-hero__meta-label">Methods</span>
+          <span class="case-hero__meta-value">Difference-in-Differences, Event Study, Quasi-Experimental Design</span>
+        </div>
+        <div class="case-hero__meta-item">
+          <span class="case-hero__meta-label">Stack</span>
+          <span class="case-hero__meta-value">Python, Pandas, statsmodels, NHTSA API</span>
+        </div>
+        <div class="case-hero__meta-item">
+          <span class="case-hero__meta-label">Data</span>
+          <span class="case-hero__meta-value">27,338 complaints · 5 years · 15 models</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CASE BODY ==================== -->
+  <main class="case-body">
+    <div class="container">
+      <div class="case-body__inner">
+
+        <h2>The problem</h2>
+        <p>In mid-2022, a series of TikTok videos revealed that certain 2011 to 2021 Hyundai and Kia models could be started with a USB cable because they shipped without engine immobilizers. Thefts of these vehicles surged. Class-action settlements exceeded $200M. Hyundai and Kia rolled out a free anti-theft software update in August 2023.</p>
+
+        <p>I wanted to answer three questions a senior product analyst at an automaker would care about:</p>
+        <ol>
+          <li>Did the viral disclosure cause a measurable shift in NHTSA complaint patterns, or was theft already trending up?</li>
+          <li>Did the free software fix actually reduce complaints, and how quickly?</li>
+          <li>What can automakers learn from complaint data as an early warning signal for security and safety issues?</li>
+        </ol>
+
+        <h2>The data</h2>
+        <p>I pulled 54,009 complaints from the NHTSA VOQ API across two groups:</p>
+        <ul>
+          <li><strong>Treatment:</strong> 2011 to 2021 Hyundai and Kia models known to lack immobilizers (Elantra, Sonata, Optima, Forte, Soul, and others). 25,281 complaints in the study window.</li>
+          <li><strong>Control:</strong> Toyota, Honda, and Nissan compact and midsize sedans and small SUVs from the same model years. Same demographic segment, but standard immobilizers throughout the period. 19,738 complaints in the study window.</li>
+        </ul>
+        <p>I isolated theft-related complaints using a keyword filter on the complaint summary and component fields (theft, stolen, immobilizer, USB cable, TikTok, and related terms). This gave a clean signal: 342 theft complaints in treatment, 71 in control. Raw complaint volumes are dominated by unrelated issues like steering and engine problems, so the keyword filter was essential.</p>
+
+        <figure class="case-body__figure">
+          <img src="../assets/images/kia_theft_did_hero.png" alt="Quarterly theft-related NHTSA complaints for treatment vs control groups from 2020 to 2024" />
+          <figcaption class="case-body__figcaption">Fig 1 · Quarterly theft-related complaints, treatment vs control</figcaption>
+        </figure>
+
+        <h2>The method</h2>
+        <p><strong>Difference-in-Differences.</strong> Compare the change in theft complaints in the treatment group before and after the viral disclosure to the change in the control group over the same period. The interaction term isolates the causal effect of the vulnerability disclosure on the treatment group.</p>
+
+        <p><strong>Parallel trends test.</strong> DiD requires that treatment and control were trending at similar rates before the shock. I regressed pre-viral complaint counts on time, group, and their interaction. The interaction was significant (p&lt;0.001), meaning parallel trends failed. Treatment was already climbing faster than control before TikTok.</p>
+
+        <p><strong>Event study.</strong> Because parallel trends failed, I ran an event study specification that estimates the treatment effect at each quarter relative to the viral disclosure. This is more honest than a single DiD estimate when pre-trends exist.</p>
+
+        <figure class="case-body__figure">
+          <img src="../assets/images/kia_event_study.png" alt="Event study coefficients showing treatment effect at each quarter relative to the viral disclosure" />
+          <figcaption class="case-body__figcaption">Fig 2 · Event study estimates by quarter relative to viral disclosure</figcaption>
+        </figure>
+
+        <h2>The findings</h2>
+        <p><strong>The viral disclosure caused a step-change in theft complaints.</strong> In the quarter TikTok went viral (Q3 2022), theft complaints in the treatment group jumped 34 above the reference quarter, while the control group barely moved. The effect stayed elevated at 24 to 31 complaints per quarter for the next full year, meaning the vulnerability drove sustained, not transient, harm.</p>
+
+        <blockquote class="case-body__pullquote">
+          The fix worked, but it took eight quarters to bring theft complaints back to baseline. That gap is the cost of designing an opt-in remedy.
+        </blockquote>
+
+        <p><strong>The software fix worked, but slowly.</strong> Post-fix, effects declined from a peak of 31 (Q3 2023) to 20, 12, and eventually below zero by Q3 2024. It took roughly eight quarters (two years) for the treatment group's theft complaint rate to return to control-group levels. This gap reflects the incomplete adoption of an opt-in fix.</p>
+
+        <p><strong>Formal DiD estimates confirm the story.</strong> The viral disclosure caused +7.0 additional theft complaints per month in treatment vs control (p&lt;0.0001). The software fix reduced treatment complaints by 4.3 per month relative to control (p=0.042). Both effects are statistically significant. The DiD point estimates likely understate the true peak effect because they average across the full post-viral period.</p>
+
+        <h2>Recommendation</h2>
+        <p>For automaker product analytics teams:</p>
+        <ol>
+          <li><strong>Treat consumer complaint data as a leading indicator.</strong> The complaint spike preceded the mainstream media narrative. Automated anomaly detection on complaint volume by model, geography, and component would surface issues weeks earlier than press coverage does.</li>
+          <li><strong>Design fixes for full adoption, not just release.</strong> An opt-in software update reaches a fraction of the affected fleet. The two-year decay from peak to baseline is the cost of that design choice. Push-based rollouts or dealership incentives would compress the recovery window.</li>
+          <li><strong>Instrument the causal read.</strong> Before a fix rolls out, define the control group and the counterfactual. Post-hoc DiD is possible, but pre-specified analyses are more defensible in regulatory and legal contexts.</li>
+        </ol>
+
+        <h2>Limitations</h2>
+        <ul>
+          <li>The parallel trends assumption failed, so pure DiD estimates should be interpreted alongside the event study rather than in isolation.</li>
+          <li>The keyword filter for theft complaints may miss some theft cases and include some false positives. Manual validation on a sample would tighten the estimate.</li>
+          <li>The control group is Toyota, Honda, and Nissan, chosen for segment similarity. A synthetic control matched on model-year-level features would be a stronger design.</li>
+          <li>NHTSA complaints are self-reported and biased toward serious incidents. True theft counts (from FBI UCR or insurance claims data) would give a more complete picture.</li>
+        </ul>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== CASE FOOTER ==================== -->
+  <div class="container">
+    <div class="case-footer">
+      <a href="https://github.com/prajakta-s-mane/nhtsa-kia-theft-did" class="case-footer__github" target="_blank" rel="noopener">
+        View reproducible notebook on GitHub ↗
+      </a>
+      <a href="../index.html#case-studies" class="case-footer__back">← Back to case studies</a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 · Prajakta Mane</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
